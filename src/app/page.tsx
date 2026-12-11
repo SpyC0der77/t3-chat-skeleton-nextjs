@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ThemeProvider } from "next-themes";
@@ -414,9 +414,19 @@ export function useSidebarResize({
   };
 }
 
-const ThreadWrapper = ({ children }: { children: React.ReactNode }) => {
+const ThreadWrapper = ({ children }: { children?: React.ReactNode }) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const calculateHeight = containerRef.current?.clientHeight || 500;
+  const [calculateHeight, setCalculateHeight] = useState(500);
+
+  useLayoutEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const observer = new ResizeObserver(() =>
+      setCalculateHeight(el.clientHeight || 500),
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
   return (
     <div
       style={{
